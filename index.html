@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中文 ↔ 西班牙语 翻译器</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0f1419;
+            --bg-secondary: #1a2332;
+            --bg-card: #232f3e;
+            --accent-chinese: #e63946;
+            --accent-spanish: #f4a261;
+            --text-primary: #f8f9fa;
+            --text-secondary: #adb5bd;
+            --border-color: #3d4f5f;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(230, 57, 70, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 80% 70%, rgba(244, 162, 97, 0.08) 0%, transparent 40%);
+            animation: bgFloat 20s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes bgFloat {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-2%, 2%) rotate(1deg); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 900px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+
+        h1 span.chinese {
+            color: var(--accent-chinese);
+        }
+
+        h1 span.spanish {
+            color: var(--accent-spanish);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 300;
+        }
+
+        .translator-box {
+            background: var(--bg-card);
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .language-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .lang-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            font-size: 1rem;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .lang-label.chinese {
+            color: var(--accent-chinese);
+            background: rgba(230, 57, 70, 0.1);
+        }
+
+        .lang-label.spanish {
+            color: var(--accent-spanish);
+            background: rgba(244, 162, 97, 0.1);
+        }
+
+        .swap-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .swap-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, var(--accent-chinese), var(--accent-spanish));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .swap-btn:hover {
+            transform: rotate(180deg);
+            border-color: var(--accent-spanish);
+        }
+
+        .swap-btn:hover::before {
+            opacity: 0.2;
+        }
+
+        .swap-btn svg {
+            position: relative;
+            z-index: 1;
+        }
+
+        .text-areas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 300px;
+        }
+
+        .text-section {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .text-section:first-child {
+            border-right: 1px solid var(--border-color);
+        }
+
+        textarea {
+            flex: 1;
+            width: 100%;
+            padding: 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-primary);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            resize: none;
+            outline: none;
+        }
+
+        textarea::placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .output-area {
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .output-text {
+            flex: 1;
+            padding: 24px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            line-height: 1.8;
+            min-height: 200px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .output-text.placeholder {
+            color: var(--text-secondary);
+            opacity: 0.6;
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+        }
+
+        .char-count {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 24px;
+            border-radius: 10px;
+            border: none;
+            font-family: 'Noto Sans SC', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-chinese), var(--accent-spanish));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .text-section:hover .copy-btn {
+            opacity: 1;
+        }
+
+        .copy-btn:hover {
+            background: var(--bg-card);
+            color: var(--text-primary);
+        }
+
+        .copy-btn.copied {
+            color: #4ade80;
+            border-color: #4ade80;
+        }
+
+        footer {
+            margin-top: 30px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+
+        footer a {
+            color: var(--accent-spanish);
+            text-decoration: none;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+            }
+
+            .text-areas {
+                grid-template-columns: 1fr;
+            }
+
+            .text-section:first-child {
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .language-bar {
+                padding: 12px 16px;
+            }
+
+            .lang-label {
+                font-size: 0.9rem;
+                padding: 6px 12px;
+            }
+
+            .swap-btn {
+                width: 40px;
+                height: 40px;
+            }
+
+            textarea, .output-text {
+                padding: 16px;
+                font-size: 1rem;
+            }
+
+            .actions {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .btn-group {
+                width: 100%;
+            }
+
+            .btn {
+                flex: 1;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="chinese">中文</span> ↔ <span class="spanish">Español</span></h1>
+            <p class="subtitle">中文与西班牙语互译 · Traducción Chino-Español</p>
+        </header>
+
+        <div class="translator-box">
+            <div class="language-bar">
+                <div class="lang-label chinese" id="sourceLang">
+                    <span>🇨🇳</span>
+                    <span>中文</span>
+                </div>
+                <button class="swap-btn" id="swapBtn" title="切换语言">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M7 16V4M7 4L3 8M7 4L11 8"/>
+                        <path d="M17 8V20M17 20L21 16M17 20L13 16"/>
+                    </svg>
+                </button>
+                <div class="lang-label spanish" id="targetLang">
+                    <span>🇪🇸</span>
+                    <span>Español</span>
+                </div>
+            </div>
+
+            <div class="text-areas">
+                <div class="text-section">
+                    <textarea 
+                        id="sourceText" 
+                        placeholder="请输入要翻译的文本..."
+                        spellcheck="false"
+                    ></textarea>
+                    <button class="copy-btn" id="copySource" title="复制">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="text-section output-area">
+                    <div class="output-text placeholder" id="outputText">翻译结果将显示在这里...</div>
+                    <button class="copy-btn" id="copyOutput" title="复制翻译">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                            <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="actions">
+                <span class="char-count"><span id="charCount">0</span> 字符</span>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" id="clearBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/>
+                        </svg>
+                        清空
+                    </button>
+                    <button class="btn btn-primary" id="translateBtn">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+                        </svg>
+                        翻译
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>仅支持中文 ↔ 西班牙语互译 · Solo traducción Chino ↔ Español</p>
+        </footer>
+    </div>
+
+    <script>
+        // 状态管理
+        const state = {
+            sourceLanguage: 'zh',
+            targetLanguage: 'es',
+            isLoading: false
+        };
+
+        // DOM 元素
+        const elements = {
+            sourceText: document.getElementById('sourceText'),
+            outputText: document.getElementById('outputText'),
+            translateBtn: document.getElementById('translateBtn'),
+            clearBtn: document.getElementById('clearBtn'),
+            swapBtn: document.getElementById('swapBtn'),
+            sourceLang: document.getElementById('sourceLang'),
+            targetLang: document.getElementById('targetLang'),
+            charCount: document.getElementById('charCount'),
+            copySource: document.getElementById('copySource'),
+            copyOutput: document.getElementById('copyOutput')
+        };
+
+        // 简单的词典翻译（示例）
+        const dictionary = {
+            // 中文 -> 西班牙语
+            'zh-es': {
+                '你好': 'Hola',
+                '谢谢': 'Gracias',
+                '再见': 'Adiós',
+                '早上好': 'Buenos días',
+                '晚上好': 'Buenas noches',
+                '下午好': 'Buenas tardes',
+                '对不起': 'Lo siento',
+                '没关系': 'No pasa nada',
+                '请': 'Por favor',
+                '是': 'Sí',
+                '不是': 'No',
+                '我': 'Yo',
+                '你': 'Tú',
+                '他': 'Él',
+                '她': 'Ella',
+                '我们': 'Nosotros',
+                '他们': 'Ellos',
+                '爱': 'Amor',
+                '朋友': 'Amigo',
+                '家': 'Casa',
+                '学校': 'Escuela',
+                '工作': 'Trabajo',
+                '书': 'Libro',
+                '水': 'Agua',
+                '食物': 'Comida',
+                '今天': 'Hoy',
+                '明天': 'Mañana',
+                '昨天': 'Ayer',
+                '很好': 'Muy bien',
+                '欢迎': 'Bienvenido',
+                '中国': 'China',
+                '西班牙': 'España',
+                '学习': 'Estudiar',
+                '吃': 'Comer',
+                '喝': 'Beber',
+                '走': 'Caminar',
+                '看': 'Ver',
+                '听': 'Escuchar',
+                '说': 'Hablar',
+                '写': 'Escribir',
+                '读': 'Leer',
+                '美丽': 'Hermoso',
+                '快乐': 'Feliz',
+                '高兴': 'Contento',
+                '难过': 'Triste',
+                '生气': 'Enfadado',
+                '累': 'Cansado',
+                '饿': 'Hambriento',
+                '渴': 'Sediento',
+                '冷': 'Frío',
+                '热': 'Caliente',
+                '大': 'Grande',
+                '小': 'Pequeño',
+                '新': 'Nuevo',
+                '旧': 'Viejo',
+                '好吃': 'Delicioso',
+                '漂亮': 'Bonito',
+                '帅': 'Guapo',
+                '聪明': 'Inteligente',
+                '有趣': 'Interesante',
+                '无聊': 'Aburrido',
+                '重要': 'Importante',
+                '简单': 'Simple',
+                '困难': 'Difícil',
+                '容易': 'Fácil',
+                '快': 'Rápido',
+                '慢': 'Lento',
+                '多少': '¿Cuánto?',
+                '什么': '¿Qué?',
+                '哪里': '¿Dónde?',
+                '为什么': '¿Por qué?',
+                '怎么': '¿Cómo?',
+                '谁': '¿Quién?',
+                '当然': 'Por supuesto',
+                '可能': 'Quizás',
+                '一定': 'Seguro',
+                '但是': 'Pero',
+                '因为': 'Porque',
+                '所以': 'Por eso',
+                '如果': 'Si',
+                '虽然': 'Aunque',
+                '数字': 'Número',
+                '一': 'Uno',
+                '二': 'Dos',
+                '三': 'Tres',
+                '四': 'Cuatro',
+                '五': 'Cinco',
+                '六': 'Seis',
+                '七': 'Siete',
+                '八': 'Ocho',
+                '九': 'Nueve',
+                '十': 'Diez',
+                '百': 'Cien',
+                '千': 'Mil',
+                '万': 'Diez mil',
+                '我爱你': 'Te quiero',
+                '你叫什么名字': '¿Cómo te llamas?',
+                '我不明白': 'No entiendo',
+                '请再说一遍': 'Repite, por favor',
+                '多少钱': '¿Cuánto cuesta?',
+                '在哪里': '¿Dónde está?',
+                '洗手间在哪里': '¿Dónde está el baño?',
+                '我需要帮助': 'Necesito ayuda',
+                '没问题': 'No hay problema',
+                '太贵了': 'Es muy caro',
+                '便宜一点': 'Más barato',
+                '好的': 'Vale',
+                '不好意思': 'Disculpe'
+            }
+        };
+
+        // 创建反向词典（西班牙语 -> 中文）
+        dictionary['es-zh'] = {};
+        for (const [zh, es] of Object.entries(dictionary['zh-es'])) {
+            dictionary['es-zh'][es.toLowerCase()] = zh;
+        }
+
+        // 翻译函数
+        function translate(text, from, to) {
+            if (!text.trim()) {
+                return '';
+            }
+
+            const dictKey = `${from}-${to}`;
+            const dict = dictionary[dictKey] || {};
+
+            // 尝试完整匹配
+            const lowerText = text.toLowerCase().trim();
+            if (dict[lowerText] || dict[text.trim()]) {
+                return dict[lowerText] || dict[text.trim()];
+            }
+
+            // 尝试分词翻译
+            let result = text;
+            const entries = Object.entries(dict).sort((a, b) => b[0].length - a[0].length);
+            
+            for (const [source, target] of entries) {
+                const regex = new RegExp(escapeRegex(source), 'gi');
+                result = result.replace(regex, target);
+            }
+
+            // 如果没有任何变化，返回提示
+            if (result === text) {
+                if (from === 'zh') {
+                    return `[暂无翻译] ${text}\n\n提示：这是一个演示版本，仅包含基础词汇。`;
+                } else {
+                    return `[Sin traducción] ${text}\n\nNota: Esta es una versión de demostración con vocabulario básico.`;
+                }
+            }
+
+            return result;
+        }
+
+        // 转义正则表达式特殊字符
+        function escapeRegex(string) {
+            return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        }
+
+        // 更新语言显示
+        function updateLanguageDisplay() {
+            if (state.sourceLanguage === 'zh') {
+                elements.sourceLang.innerHTML = '<span>🇨🇳</span><span>中文</span>';
+                elements.sourceLang.className = 'lang-label chinese';
+                elements.targetLang.innerHTML = '<span>🇪🇸</span><span>Español</span>';
+                elements.targetLang.className = 'lang-label spanish';
+                elements.sourceText.placeholder = '请输入要翻译的中文文本...';
+            } else {
+                elements.sourceLang.innerHTML = '<span>🇪🇸</span><span>Español</span>';
+                elements.sourceLang.className = 'lang-label spanish';
+                elements.targetLang.innerHTML = '<span>🇨🇳</span><span>中文</span>';
+                elements.targetLang.className = 'lang-label chinese';
+                elements.sourceText.placeholder = 'Introduce el texto en español...';
+            }
+        }
+
+        // 执行翻译
+        function performTranslation() {
+            const text = elements.sourceText.value;
+            
+            if (!text.trim()) {
+                elements.outputText.textContent = state.sourceLanguage === 'zh' 
+                    ? '翻译结果将显示在这里...' 
+                    : 'La traducción aparecerá aquí...';
+                elements.outputText.classList.add('placeholder');
+                return;
+            }
+
+            state.isLoading = true;
+            elements.translateBtn.disabled = true;
+            elements.translateBtn.innerHTML = '<span class="loading"></span> 翻译中...';
+
+            // 模拟翻译延迟
+            setTimeout(() => {
+                const result = translate(text, state.sourceLanguage, state.targetLanguage);
+                elements.outputText.textContent = result;
+                elements.outputText.classList.remove('placeholder');
+                
+                state.isLoading = false;
+                elements.translateBtn.disabled = false;
+                elements.translateBtn.innerHTML = `
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 8l6 6M4 14l6-6 2-3M2 5h12M7 2h1M22 22l-5-10-5 10M14 18h6"/>
+                    </svg>
+                    翻译
+                `;
+            }, 300);
+        }
+
+        // 复制到剪贴板
+        async function copyToClipboard(text, button) {
+            try {
+                await navigator.clipboard.writeText(text);
+                button.classList.add('copied');
+                setTimeout(() => button.classList.remove('copied'), 2000);
+            } catch (err) {
+                console.error('复制失败:', err);
+            }
+        }
+
+        // 事件监听
+        elements.translateBtn.addEventListener('click', performTranslation);
+
+        elements.clearBtn.addEventListener('click', () => {
+            elements.sourceText.value = '';
+            elements.outputText.textContent = state.sourceLanguage === 'zh' 
+                ? '翻译结果将显示在这里...' 
+                : 'La traducción aparecerá aquí...';
+            elements.outputText.classList.add('placeholder');
+            elements.charCount.textContent = '0';
+        });
+
+        elements.swapBtn.addEventListener('click', () => {
+            // 交换语言
+            [state.sourceLanguage, state.targetLanguage] = [state.targetLanguage, state.sourceLanguage];
+            
+            // 交换文本
+            const currentOutput = elements.outputText.textContent;
+            if (!elements.outputText.classList.contains('placeholder')) {
+                elements.sourceText.value = currentOutput;
+                elements.outputText.classList.add('placeholder');
+                elements.outputText.textContent = state.sourceLanguage === 'zh' 
+                    ? '翻译结果将显示在这里...' 
+                    : 'La traducción aparecerá aquí...';
+                elements.charCount.textContent = currentOutput.length;
+            }
+            
+            updateLanguageDisplay();
+        });
+
+        elements.sourceText.addEventListener('input', () => {
+            elements.charCount.textContent = elements.sourceText.value.length;
+        });
+
+        // 按 Ctrl+Enter 翻译
+        elements.sourceText.addEventListener('keydown', (e) => {
+            if (e.ctrlKey && e.key === 'Enter') {
+                performTranslation();
+            }
+        });
+
+        elements.copySource.addEventListener('click', () => {
+            copyToClipboard(elements.sourceText.value, elements.copySource);
+        });
+
+        elements.copyOutput.addEventListener('click', () => {
+            if (!elements.outputText.classList.contains('placeholder')) {
+                copyToClipboard(elements.outputText.textContent, elements.copyOutput);
+            }
+        });
+
+        // 初始化
+        updateLanguageDisplay();
+    </script>
+</body>
+</html>
